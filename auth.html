@@ -189,14 +189,6 @@
       document.getElementById("user-email").innerText = email;
       document.getElementById("user-pic").src = foto || "https://google.com";
     }
-
-    // Logout bersih tanpa revoke()
-    function logoutGoogle() {
-      localStorage.removeItem("googleUser");
-      document.getElementById("user-area").style.display = "none";
-      document.getElementById("login-area").style.display = "block";
-      document.getElementById("status").innerText = "Anda telah keluar.";
-    }
   </script>
 </body>
 </html>
