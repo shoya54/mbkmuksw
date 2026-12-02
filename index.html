@@ -6,9 +6,15 @@
     <link rel="icon" href="assets/images/dakproject.ico">
     <script>
       const user = JSON.parse(localStorage.getItem('googleUser'));
-      if (!user || !user.name || !user.email) {
-        window.location.replace('./auth.html');
+      function cekSesiLogin() {
+        if (!user || !user.name || !user.email) {
+          window.location.replace('./auth.html');
+        }
       }
+      cekSesiLogin();
+      window.addEventListener('pageshow', function(event) {
+        if (event.persisted || !localStorage.getItem('googleUser')) cekSesiLogin();
+      });
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -103,7 +109,7 @@
       function logoutGoogle() {
         localStorage.removeItem('googleUser');
         document.getElementById('status').innerText = 'Anda telah keluar.';
-        window.location.reload();
+        window.location.replace('./auth.html');
       }
     </script>
   </body>
