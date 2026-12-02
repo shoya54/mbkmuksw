@@ -5,8 +5,8 @@
     <title>MBKM UKSW</title>
     <link rel="icon" href="assets/images/dakproject.ico">
     <script>
-      const googleUser = JSON.parse(localStorage.getItem('googleUser'));
-      if (!googleUser || !googleUser.name || !googleUser.email) {
+      const user = JSON.parse(localStorage.getItem('googleUser'));
+      if (!user || !user.name || !user.email) {
         window.location.replace('./auth.html');
       }
     </script>
@@ -81,7 +81,7 @@
   <body>
     <div class="card">
       <!-- Area Profil & Logout -->
-      <div id="user-area" style="display: none;">
+      <div id="user-area">
         <img id="user-pic" class="profile-pic" src="" alt="Foto Profil">
         <p id="user-name" class="user-name"></p>
         <p id="user-email" class="user-email"></p>
@@ -95,16 +95,16 @@
 
     <script>
       window.onload = function() {
-        const user = JSON.parse(localStorage.getItem('googleUser'));
-        tampilkanProfil(user.name, user.email, user.picture);
+        document.getElementById('user-name').innerText = user.name;
+        document.getElementById('user-email').innerText = user.email;
+        document.getElementById('user-pic').src = user.picture || "https://google.com";
       };
-      function tampilkanProfil(nama, email, foto) {
-        document.getElementById("user-area").style.display = "block";
-        document.getElementById("user-name").innerText = nama;
-        document.getElementById("user-email").innerText = email;
-        document.getElementById("user-pic").src = foto || "https://google.com";
+
+      function logoutGoogle() {
+        localStorage.removeItem('googleUser');
+        document.getElementById('status').innerText = 'Anda telah keluar.';
+        window.location.reload();
       }
     </script>
-    
   </body>
 </html>
