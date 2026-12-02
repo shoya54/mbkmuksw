@@ -162,7 +162,7 @@
       document.getElementById("status").innerText = "Memuat profil...";
       try {
         // Kirim access_token lewat URL agar tidak memicu CORS preflight
-        const res = await fetch(`https://googleapis.com/oauth2/v3/userinfo?access_token=${accessToken}`);
+        const res = await fetch(`https://www.googleapis.com/oauth2/v3/userinfo?access_token=${accessToken}`);
         
         if (!res.ok) throw new Error("Gagal mengambil data");
         
