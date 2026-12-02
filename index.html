@@ -98,6 +98,12 @@
         const user = JSON.parse(localStorage.getItem('googleUser'));
         tampilkanProfil(user.name, user.email, user.picture);
       };
+      function tampilkanProfil(nama, email, foto) {
+        document.getElementById("user-area").style.display = "block";
+        document.getElementById("user-name").innerText = nama;
+        document.getElementById("user-email").innerText = email;
+        document.getElementById("user-pic").src = foto || "https://google.com";
+      }
     </script>
     
   </body>
