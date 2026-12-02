@@ -2,32 +2,60 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Login & Logout Google Log</title>
+  <title>Login & Ganti Akun Google</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-  <!-- Area Login (Muncul saat belum login) -->
+
+  <!-- Tempat tombol Google dirender -->
   <div id="login-area">
-    <div id="g_id_onload" data-client_id="22029951428-0v6mpbpuchlqknun88hn0ecljurg5v1l.apps.googleusercontent.com" data-context="signin" data-ux_mode="popup" data-callback="handleCredentialResponse" data-auto_prompt="false"></div>
-    <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="continue_with" data-size="large" data-logo_alignment="left"></div>
+    <div id="buttonDiv"></div>
   </div>
-  <!-- Area Profil & Logout (Muncul setelah berhasil login) -->
+
+  <!-- Area Profil & Logout -->
   <div id="user-area" style="display: none;">
     <p id="user-info"></p>
-    <button onclick="logoutGoogle()" style="padding: 8px 16px; cursor: pointer;">Logout</button>
+    <button onclick="logoutDanGantiAkun()" style="padding: 8px 16px; cursor: pointer;">
+      Logout / Ganti Akun
+    </button>
   </div>
 
   <p id="status"></p>
 
   <script>
-    // Cek status login saat halaman pertama kali dibuka/di-refresh
+    const CLIENT_ID = "22029951428-0v6mpbpuchlqknun88hn0ecljurg5v1l.apps.googleusercontent.com";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-3MPKbek1YselH8k9dOWtAjcO12brjOzG8H7yngX7FdLZPDeDWM1Jjs_7nOPUpywgNA/exec";
+
+    // Jalankan saat halaman selesai dimuat
     window.onload = function() {
+      // Inisialisasi Google Identity Services
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: handleCredentialResponse,
+        auto_select: false // Pastikan tidak otomatis login
+      });
+
       const savedUser = localStorage.getItem("googleUser");
       if (savedUser) {
         const user = JSON.parse(savedUser);
         tampilkanProfil(user.name, user.email);
+      } else {
+        renderTombolGoogle();
       }
     };
+
+    // Fungsi merender tombol Google secara bersih
+    function renderTombolGoogle() {
+      google.accounts.id.renderButton(
+        document.getElementById("buttonDiv"),
+        { 
+          theme: "outline", 
+          size: "large", 
+          text: "continue_with",
+          shape: "rectangular"
+        }
+      );
+    }
 
     function parseJwt(token) {
       var base64Url = token.split('.')[1];
@@ -43,14 +71,11 @@
       const nama = userData.name;
       const email = userData.email;
 
-      // Simpan sesi sementara di browser
       localStorage.setItem("googleUser", JSON.stringify({ name: nama, email: email }));
-      
       tampilkanProfil(nama, email);
       document.getElementById("status").innerText = "Mencatat log...";
 
-      // Kirim ke Google Sheets
-      fetch("https://script.google.com/macros/s/AKfycbz-3MPKbek1YselH8k9dOWtAjcO12brjOzG8H7yngX7FdLZPDeDWM1Jjs_7nOPUpywgNA/exec", {
+      fetch(SCRIPT_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
@@ -61,25 +86,37 @@
       });
     }
 
-    // Mengatur tampilan setelah login
     function tampilkanProfil(nama, email) {
       document.getElementById("login-area").style.display = "none";
       document.getElementById("user-area").style.display = "block";
       document.getElementById("user-info").innerText = "Login sebagai: " + nama + " (" + email + ")";
     }
 
-    // FUNGSI LOGOUT
-    function logoutGoogle() {
-      // 1. Matikan auto-select akun Google
+    // FUNGSI LOGOUT AGAR MUNCUL PILIHAN GANTI AKUN
+    function logoutDanGantiAkun() {
+      const savedUser = JSON.parse(localStorage.getItem("googleUser"));
+      
+      // Hapus sesi lokal
+      localStorage.removeItem("googleUser");
       google.accounts.id.disableAutoSelect();
 
-      // 2. Hapus data sesi dari browser
-      localStorage.removeItem("googleUser");
+      if (savedUser && savedUser.email) {
+        // Cabut sesi tombol untuk email ini agar kembali netral
+        google.accounts.id.revoke(savedUser.email, () => {
+          resetTampilanLogin();
+        });
+      } else {
+        resetTampilanLogin();
+      }
+    }
 
-      // 3. Kembalikan tampilan ke tombol login
-      document.getElementById("login-area").style.display = "block";
+    function resetTampilanLogin() {
       document.getElementById("user-area").style.display = "none";
-      document.getElementById("status").innerText = "Anda telah logout.";
+      document.getElementById("login-area").style.display = "block";
+      document.getElementById("status").innerText = "Silakan pilih akun untuk login kembali.";
+      
+      // Render ulang tombol Google yang netral
+      renderTombolGoogle();
     }
   </script>
 
