@@ -6,7 +6,6 @@
   <script src="https://google.com" async defer></script>
 </head>
 <body>
-
   <!-- Konfigurasi Google Sign-In -->
   <div id="g_id_onload"
        data-client_id="CLIENT_ID_ANDA"
@@ -15,7 +14,6 @@
        data-callback="handleCredentialResponse"
        data-auto_prompt="false">
   </div>
-
   <!-- Tampilan Tombol "Lanjutkan dengan Google" -->
   <div class="g_id_signin"
        data-type="standard"
@@ -25,9 +23,7 @@
        data-size="large"
        data-logo_alignment="left">
   </div>
-
   <p id="status"></p>
-
   <script>
     // Fungsi untuk membaca token JWT dari Google
     function parseJwt(token) {
@@ -48,7 +44,7 @@
       document.getElementById("status").innerText = "Halo " + nama + ", sedang mencatat log...";
 
       // Kirim nama dan email ke Google Sheets
-      fetch("URL_WEB_APP_APPS_SCRIPT_ANDA", {
+      fetch("https://script.google.com/macros/s/AKfycbz-3MPKbek1YselH8k9dOWtAjcO12brjOzG8H7yngX7FdLZPDeDWM1Jjs_7nOPUpywgNA/exec", {
         method: "POST",
         mode: "no-cors",
         headers: {
