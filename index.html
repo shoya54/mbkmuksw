@@ -160,14 +160,16 @@
     async function ambilDataProfil(accessToken) {
       document.getElementById("status").innerText = "Memuat profil...";
       try {
-        const res = await fetch('https://googleapis.com', {
-          headers: { Authorization: `Bearer ${accessToken}` }
-        });
+        // Kirim access_token lewat URL agar tidak memicu CORS preflight
+        const res = await fetch(`https://googleapis.com{accessToken}`);
+        
+        if (!res.ok) throw new Error("Gagal mengambil data");
+        
         const userData = await res.json();
         const nama = userData.name;
         const email = userData.email;
         const foto = userData.picture;
-
+    
         localStorage.setItem("googleUser", JSON.stringify({ name: nama, email: email, picture: foto }));
         tampilkanProfil(nama, email, foto);
         //kirimKeLog(nama, email);
