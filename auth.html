@@ -156,6 +156,7 @@
         
         const userData = await res.json();
         localStorage.setItem("googleUser", JSON.stringify({ name: userData.name, email: userData.email, picture: userData.picture }));
+        window.location.replace('./');
 
         //kirimKeLog(nama, email);
       } catch (error) {
